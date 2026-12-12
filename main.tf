@@ -5,12 +5,13 @@ locals {
   # Task 6 wires it to BR_MSS_CLAMP_ENABLED to gate the border_mss nft table install.
   mss_clamp_enabled = var.mtu_policy.mss_clamp_enabled
 
-  # Empty/omitted keys ⇒ Helm coalesce preserves the chart-side images.* pinned
-  # digests; a non-empty var overrides only that one key.
+  # An empty image selects the image from oci_prefix and chart_version, so a
+  # non-public prefix can never fall back to the public registry; a non-empty
+  # image wins.
   # frr_image is DEPRECATED (frr-sidecar is now MAP-injected); kept as inert input.
-  images_override = merge(
-    var.image == "" ? {} : { border = var.image },
-  )
+  images_override = {
+    border = var.image != "" ? var.image : "${var.oci_prefix}/garuda-border-router:${var.chart_version}"
+  }
 }
 
 resource "kubernetes_config_map" "garuda_extra" {
@@ -28,9 +29,9 @@ resource "helm_release" "border_router" {
   namespace        = var.namespace
   create_namespace = false
 
-  # Consume the published chart from OCI by an exact pinned version.
-  # Source stays in charts/border-router for release-please / CI / local dev.
-  repository = "oci://ghcr.io/garuda-tunnel/charts"
+  # Consume the published chart from the selected registry by an exact pinned
+  # version. Source stays in charts/border-router for release / CI / local dev.
+  repository = "oci://${var.oci_prefix}/charts"
   chart      = "border-router"
   version    = var.chart_version
 

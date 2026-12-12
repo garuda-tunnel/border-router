@@ -1,8 +1,8 @@
 # border_router egress-setup image: minimal Alpine with the routing tools the
 # entrypoint needs (iproute2 for ip rule/route, nftables for masquerade).
-# Built component-local and published as ghcr.io/alexmkx/garuda-border-router
-# via .publish/public-workflows/publish-images.yml.
-FROM alpine:3.24
+# FROM must be fully qualified: the release build pulls through an isolated
+# registry login.
+FROM docker.io/library/alpine:3.24
 
 RUN apk add --no-cache iproute2 nftables
 

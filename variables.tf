@@ -14,8 +14,23 @@ variable "name" {
   }
 }
 
+variable "oci_prefix" {
+  description = "Registry namespace without scheme or trailing slash that serves the chart (<oci_prefix>/charts) and, unless image is set, the image (<oci_prefix>/garuda-border-router:<chart_version>). Public surface: ghcr.io/garuda-tunnel."
+  type        = string
+  nullable    = false
+
+  validation {
+    condition = (
+      var.oci_prefix != "" &&
+      !strcontains(var.oci_prefix, "://") &&
+      !endswith(var.oci_prefix, "/")
+    )
+    error_message = "oci_prefix must be a non-empty registry namespace without a scheme or trailing slash, e.g. ghcr.io/garuda-tunnel."
+  }
+}
+
 variable "image" {
-  description = "egress-setup image (component-local garuda-border-router build). Empty ⇒ use the chart's pinned digest."
+  description = "Full image reference for the egress-setup container (component-local garuda-border-router build). Empty ⇒ <oci_prefix>/garuda-border-router:<chart_version>; a non-empty value wins over the image derived from oci_prefix."
   type        = string
   default     = ""
 }
@@ -27,9 +42,9 @@ variable "frr_image" {
 }
 
 variable "chart_version" {
-  description = "Pinned OCI chart version (exact semver). Bumped in lockstep with Chart.yaml by release-please."
+  description = "Pinned OCI chart version (exact semver). Bumped in lockstep with Chart.yaml by the release."
   type        = string
-  default     = "1.2.1" # x-release-please-version
+  default     = "2.0.0" # x-release-version
 
   validation {
     condition     = can(regex("^\\d+\\.\\d+\\.\\d+$", var.chart_version))

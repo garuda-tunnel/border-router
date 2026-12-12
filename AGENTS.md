@@ -39,3 +39,20 @@ with **no** `//subdir` suffix. The TF source ref is:
 - This module is a **vanilla guest**: accepts `annotations`, `labels`, `configmaps` map
   inputs and has zero garuda knowledge. See platform rules for the full contract.
 
+## Release
+
+The chart `version` in `charts/border-router/Chart.yaml` MUST equal the git tag
+(`vX.Y.Z` ↔ `X.Y.Z`). The release job bumps the lines marked `# x-release-version`
+(`charts/border-router/Chart.yaml` and the `chart_version` default in `variables.tf`)
+together; never edit them by hand. `appVersion` is a fixed `"0.1.0"` and carries no
+marker.
+
+The module takes a required `oci_prefix` (registry namespace without scheme or
+trailing slash). Chart and image references are derived from it unless `image` is
+set; plain Helm defaults stay on the public registry, and `registry.k8s.io/pause:3.10`
+stays a literal. No default on the variable: a caller that forgets it must fail. If
+the variable ever gains a default, the `missing-oci-prefix` CI job fails.
+
+CI: `.gitlab-ci.yml` pins the OpenTofu, Helm and Bash test images by digest. Renovate
+repins them through the shared `garuda/renovate` preset (`renovate.json`).
+
