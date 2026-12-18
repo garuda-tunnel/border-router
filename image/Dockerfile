@@ -2,7 +2,7 @@
 # entrypoint needs (iproute2 for ip rule/route, nftables for masquerade).
 # FROM must be fully qualified: the release build pulls through an isolated
 # registry login.
-FROM docker.io/library/alpine:3.24
+FROM docker.io/library/alpine:3.25
 
 RUN apk add --no-cache iproute2 nftables
 
